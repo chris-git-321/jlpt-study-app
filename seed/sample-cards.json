@@ -1,0 +1,12 @@
+[
+  { "term": "言葉", "reading": "ことば", "meaning": "word, language", "level": "N3", "type": "vocab" },
+  { "term": "経験", "reading": "けいけん", "meaning": "experience", "level": "N3", "type": "vocab" },
+  { "term": "解決", "reading": "かいけつ", "meaning": "resolution, solution", "level": "N2", "type": "vocab" },
+  { "term": "状況", "reading": "じょうきょう", "meaning": "situation, circumstances", "level": "N2", "type": "vocab" },
+  { "term": "影響", "reading": "えいきょう", "meaning": "influence, effect", "level": "N2", "type": "vocab" },
+  { "term": "確認", "reading": "かくにん", "meaning": "confirmation, check", "level": "N3", "type": "vocab" },
+  { "term": "対応", "reading": "たいおう", "meaning": "correspondence, response", "level": "N2", "type": "vocab" },
+  { "term": "提案", "reading": "ていあん", "meaning": "proposal, suggestion", "level": "N2", "type": "vocab" },
+  { "term": "減少", "reading": "げんしょう", "meaning": "decrease, decline", "level": "N2", "type": "vocab" },
+  { "term": "傾向", "reading": "けいこう", "meaning": "tendency, trend", "level": "N2", "type": "vocab" }
+]

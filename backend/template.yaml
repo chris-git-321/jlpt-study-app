@@ -1,0 +1,206 @@
+AWSTemplateFormatVersion: '2010-09-09'
+Transform: AWS::Serverless-2016-10-31
+Description: >
+  JLPT SRS flashcard app backend.
+  Cognito for auth, API Gateway (HTTP API) for routing, Lambda for logic,
+  DynamoDB for storage. Each Lambda gets only the IAM permissions it needs.
+
+Globals:
+  Function:
+    Runtime: nodejs20.x
+    Timeout: 10
+    MemorySize: 128
+    Environment:
+      Variables:
+        TABLE_NAME: !Ref JlptTable
+
+Resources:
+  # ------------------------------------------------------------------
+  # DynamoDB - single table design
+  #   PK=CARD#<id>      SK=META                -> shared vocab/kanji bank
+  #   PK=USER#<id>      SK=PROGRESS#<cardId>    -> one user's SRS progress
+  # GSI lets getDueCards query "what's due for this user" directly,
+  # instead of scanning the whole table.
+  # ------------------------------------------------------------------
+  JlptTable:
+    Type: AWS::DynamoDB::Table
+    Properties:
+      TableName: jlpt-srs-table
+      BillingMode: PAY_PER_REQUEST
+      AttributeDefinitions:
+        - AttributeName: PK
+          AttributeType: S
+        - AttributeName: SK
+          AttributeType: S
+        - AttributeName: nextReviewDate
+          AttributeType: S
+      KeySchema:
+        - AttributeName: PK
+          KeyType: HASH
+        - AttributeName: SK
+          KeyType: RANGE
+      GlobalSecondaryIndexes:
+        - IndexName: DueCardsIndex
+          KeySchema:
+            - AttributeName: PK
+              KeyType: HASH
+            - AttributeName: nextReviewDate
+              KeyType: RANGE
+          Projection:
+            ProjectionType: ALL
+
+  # ------------------------------------------------------------------
+  # Cognito - User Pool + Hosted UI (implicit grant, no backend token
+  # exchange needed - keeps the static frontend simple)
+  # ------------------------------------------------------------------
+  UserPool:
+    Type: AWS::Cognito::UserPool
+    Properties:
+      UserPoolName: jlpt-srs-users
+      AutoVerifiedAttributes: [email]
+      UsernameAttributes: [email]
+      Policies:
+        PasswordPolicy:
+          MinimumLength: 8
+          RequireNumbers: true
+
+  UserPoolDomain:
+    Type: AWS::Cognito::UserPoolDomain
+    Properties:
+      Domain: !Sub jlpt-srs-${AWS::AccountId}
+      UserPoolId: !Ref UserPool
+
+  UserPoolClient:
+    Type: AWS::Cognito::UserPoolClient
+    Properties:
+      UserPoolId: !Ref UserPool
+      ClientName: jlpt-srs-web-client
+      GenerateSecret: false
+      AllowedOAuthFlows: [implicit]
+      AllowedOAuthScopes: [openid, email, profile]
+      AllowedOAuthFlowsUserPoolClient: true
+      SupportedIdentityProviders: [COGNITO]
+      # Update these after your Amplify Hosting URL exists (see README)
+      CallbackURLs:
+        - http://localhost:8080
+      LogoutURLs:
+        - http://localhost:8080
+
+  # ------------------------------------------------------------------
+  # API Gateway - HTTP API, every route requires a valid Cognito JWT
+  # ------------------------------------------------------------------
+  HttpApi:
+    Type: AWS::Serverless::HttpApi
+    Properties:
+      CorsConfiguration:
+        AllowOrigins: ["*"]
+        AllowHeaders: ["Authorization", "Content-Type"]
+        AllowMethods: ["GET", "POST", "OPTIONS"]
+      Auth:
+        Authorizers:
+          CognitoAuthorizer:
+            JwtConfiguration:
+              issuer: !Sub https://cognito-idp.${AWS::Region}.amazonaws.com/${UserPool}
+              audience:
+                - !Ref UserPoolClient
+            IdentitySource: "$request.header.Authorization"
+        DefaultAuthorizer: CognitoAuthorizer
+
+  # ------------------------------------------------------------------
+  # Lambda functions - each one gets a hand-written least-privilege
+  # policy instead of a broad CRUD policy. This is the IAM scoping
+  # decision worth talking about in interviews:
+  #   - getDueCards / getStats can only Query (read-only)
+  #   - submitAnswer can only UpdateItem (can't touch the card bank)
+  #   - addCard can only PutItem on the card bank
+  # ------------------------------------------------------------------
+  GetDueCardsFunction:
+    Type: AWS::Serverless::Function
+    Properties:
+      Handler: index.handler
+      CodeUri: functions/getDueCards/
+      Policies:
+        - Version: '2012-10-17'
+          Statement:
+            - Effect: Allow
+              Action: dynamodb:Query
+              Resource:
+                - !GetAtt JlptTable.Arn
+                - !Sub "${JlptTable.Arn}/index/*"
+      Events:
+        Api:
+          Type: HttpApi
+          Properties:
+            ApiId: !Ref HttpApi
+            Path: /cards/due
+            Method: GET
+
+  SubmitAnswerFunction:
+    Type: AWS::Serverless::Function
+    Properties:
+      Handler: index.handler
+      CodeUri: functions/submitAnswer/
+      Policies:
+        - Version: '2012-10-17'
+          Statement:
+            - Effect: Allow
+              Action: dynamodb:UpdateItem
+              Resource: !GetAtt JlptTable.Arn
+      Events:
+        Api:
+          Type: HttpApi
+          Properties:
+            ApiId: !Ref HttpApi
+            Path: /cards/answer
+            Method: POST
+
+  AddCardFunction:
+    Type: AWS::Serverless::Function
+    Properties:
+      Handler: index.handler
+      CodeUri: functions/addCard/
+      Policies:
+        - Version: '2012-10-17'
+          Statement:
+            - Effect: Allow
+              Action: dynamodb:PutItem
+              Resource: !GetAtt JlptTable.Arn
+      Events:
+        Api:
+          Type: HttpApi
+          Properties:
+            ApiId: !Ref HttpApi
+            Path: /cards
+            Method: POST
+
+  GetStatsFunction:
+    Type: AWS::Serverless::Function
+    Properties:
+      Handler: index.handler
+      CodeUri: functions/getStats/
+      Policies:
+        - Version: '2012-10-17'
+          Statement:
+            - Effect: Allow
+              Action: dynamodb:Query
+              Resource: !GetAtt JlptTable.Arn
+      Events:
+        Api:
+          Type: HttpApi
+          Properties:
+            ApiId: !Ref HttpApi
+            Path: /stats
+            Method: GET
+
+Outputs:
+  ApiUrl:
+    Description: Base URL for the API - put this in frontend/config.js
+    Value: !Sub https://${HttpApi}.execute-api.${AWS::Region}.amazonaws.com
+  CognitoDomain:
+    Description: Hosted UI domain - put this in frontend/config.js
+    Value: !Sub https://${UserPoolDomain}.auth.${AWS::Region}.amazoncognito.com
+  UserPoolClientId:
+    Description: App client ID - put this in frontend/config.js
+    Value: !Ref UserPoolClient
+  UserPoolId:
+    Value: !Ref UserPool

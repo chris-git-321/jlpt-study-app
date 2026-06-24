@@ -1,0 +1,76 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>JLPT SRS — daily review</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Shippori+Mincho:wght@500;700&family=IBM+Plex+Sans:wght@400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+  <header class="topbar">
+    <div class="brand">
+      <span class="brand-mark">合</span>
+      <span class="brand-name">JLPT SRS</span>
+    </div>
+    <button id="signOutBtn" class="link-btn" hidden>Sign out</button>
+  </header>
+
+  <main>
+
+    <!-- Signed-out state -->
+    <section id="signedOutView" class="stage">
+      <p class="eyebrow">Daily review</p>
+      <h1>Study a little, every day.</h1>
+      <p class="lede">Sign in to review the vocab and kanji that are due today.</p>
+      <button id="signInBtn" class="btn btn-primary">Sign in</button>
+    </section>
+
+    <!-- Signed-in, app state -->
+    <section id="appView" class="stage" hidden>
+
+      <div class="stats-row" id="statsRow" aria-label="Review progress">
+        <!-- box dots injected by app.js -->
+      </div>
+
+      <div id="dueCount" class="due-count"></div>
+
+      <!-- Empty state: nothing due -->
+      <div id="emptyState" class="empty-state" hidden>
+        <p class="empty-mark">空</p>
+        <h2>All done for today</h2>
+        <p class="lede">Nothing left to review. Come back tomorrow.</p>
+      </div>
+
+      <!-- Flashcard -->
+      <div id="cardWrap" class="card-wrap" hidden>
+        <button class="flashcard" id="flashcard" aria-label="Flip card">
+          <span class="stamp" id="cardLevel">N3</span>
+          <div class="flashcard-inner" id="flashcardInner">
+            <div class="face front">
+              <p class="term" id="cardTerm">言葉</p>
+              <p class="reading" id="cardReading">ことば</p>
+              <p class="hint">Tap to reveal</p>
+            </div>
+            <div class="face back">
+              <p class="meaning" id="cardMeaning">word, language</p>
+            </div>
+          </div>
+        </button>
+
+        <div class="answer-row" id="answerRow" hidden>
+          <button class="btn btn-wrong" id="wrongBtn">Didn't know it</button>
+          <button class="btn btn-right" id="rightBtn">Knew it</button>
+        </div>
+      </div>
+
+    </section>
+
+  </main>
+
+  <script src="config.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>
