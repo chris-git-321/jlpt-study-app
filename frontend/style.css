@@ -1,4 +1,5 @@
 [hidden] { display: none !important; }
+
 :root {
   --bg: #F7F3EC;
   --ink: #22282E;
@@ -66,6 +67,79 @@ button {
 }
 
 .link-btn:hover { color: var(--ink); }
+
+.topbar-actions {
+  display: flex;
+  align-items: center;
+  gap: 18px;
+}
+
+/* ---------- add-a-card form ---------- */
+.back-link {
+  display: inline-block;
+  margin-bottom: 18px;
+}
+
+.form-title {
+  font-family: var(--font-display);
+  font-weight: 700;
+  font-size: 1.6rem;
+  margin: 0 0 6px;
+  text-align: left;
+}
+
+.add-card-form {
+  text-align: left;
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  margin-top: 24px;
+}
+
+.field {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  flex: 1;
+}
+
+.field span {
+  font-size: 0.8rem;
+  color: var(--muted);
+  font-weight: 600;
+}
+
+.field input,
+.field select {
+  font-family: var(--font-body);
+  font-size: 1rem;
+  padding: 10px 12px;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  background: var(--card-bg);
+  color: var(--ink);
+}
+
+.field input:focus,
+.field select:focus {
+  outline: none;
+  border-color: var(--stamp);
+}
+
+.field-row {
+  display: flex;
+  gap: 14px;
+}
+
+.form-status {
+  font-size: 0.88rem;
+  color: var(--stamp);
+  margin: 0;
+}
+
+.add-card-form .btn-primary {
+  align-self: flex-start;
+}
 
 /* ---------- stage / shared layout ---------- */
 main {

@@ -17,6 +17,17 @@ const answerRow = document.getElementById("answerRow");
 const wrongBtn = document.getElementById("wrongBtn");
 const rightBtn = document.getElementById("rightBtn");
 
+const addCardBtn = document.getElementById("addCardBtn");
+const backToReviewBtn = document.getElementById("backToReviewBtn");
+const addCardView = document.getElementById("addCardView");
+const addCardForm = document.getElementById("addCardForm");
+const addCardStatus = document.getElementById("addCardStatus");
+const termInput = document.getElementById("termInput");
+const readingInput = document.getElementById("readingInput");
+const meaningInput = document.getElementById("meaningInput");
+const levelSelect = document.getElementById("levelSelect");
+const typeSelect = document.getElementById("typeSelect");
+
 // ---------- state ----------
 let queue = [];
 let queueIndex = 0;
@@ -92,6 +103,13 @@ async function submitAnswer(cardId, currentBox, correct) {
   });
 }
 
+async function addCardRequest(card) {
+  return apiRequest("/cards", {
+    method: "POST",
+    body: JSON.stringify(card),
+  });
+}
+
 // ---------- rendering ----------
 
 function renderStats(stats) {
@@ -155,6 +173,56 @@ rightBtn.addEventListener("click", () => handleAnswer(true));
 signInBtn.addEventListener("click", signIn);
 signOutBtn.addEventListener("click", signOut);
 
+addCardBtn.addEventListener("click", () => {
+  appView.hidden = true;
+  addCardView.hidden = false;
+});
+
+backToReviewBtn.addEventListener("click", () => {
+  addCardView.hidden = true;
+  appView.hidden = false;
+});
+
+addCardForm.addEventListener("submit", async (e) => {
+  e.preventDefault();
+  addCardStatus.hidden = true;
+
+  const card = {
+    term: termInput.value.trim(),
+    reading: readingInput.value.trim(),
+    meaning: meaningInput.value.trim(),
+    level: levelSelect.value,
+    type: typeSelect.value,
+  };
+
+  if (!card.term || !card.meaning) {
+    addCardStatus.textContent = "Term and meaning are required.";
+    addCardStatus.hidden = false;
+    return;
+  }
+
+  try {
+    await addCardRequest(card);
+    addCardForm.reset();
+    levelSelect.value = "N3";
+    typeSelect.value = "vocab";
+
+    addCardView.hidden = true;
+    appView.hidden = false;
+
+    // Refresh the queue and stats so the new card shows up right away.
+    const [cards, stats] = await Promise.all([fetchDueCards(), fetchStats()]);
+    queue = cards;
+    queueIndex = 0;
+    renderStats(stats);
+    renderCurrentCard();
+  } catch (err) {
+    console.error("Could not add that card:", err);
+    addCardStatus.textContent = "Could not save that card - check the console.";
+    addCardStatus.hidden = false;
+  }
+});
+
 // ---------- boot ----------
 
 async function init() {
@@ -170,6 +238,7 @@ async function init() {
   signedOutView.hidden = true;
   appView.hidden = false;
   signOutBtn.hidden = false;
+  addCardBtn.hidden = false;
 
   try {
     const [cards, stats] = await Promise.all([fetchDueCards(), fetchStats()]);

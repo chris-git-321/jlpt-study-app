@@ -15,7 +15,10 @@
       <span class="brand-mark">合</span>
       <span class="brand-name">JLPT SRS</span>
     </div>
-    <button id="signOutBtn" class="link-btn" hidden>Sign out</button>
+    <div class="topbar-actions">
+      <button id="addCardBtn" class="link-btn" hidden>+ Add card</button>
+      <button id="signOutBtn" class="link-btn" hidden>Sign out</button>
+    </div>
   </header>
 
   <main>
@@ -66,6 +69,49 @@
         </div>
       </div>
 
+    </section>
+
+    <!-- Add-a-card form -->
+    <section id="addCardView" class="stage" hidden>
+      <button id="backToReviewBtn" class="link-btn back-link">&larr; Back to review</button>
+      <h1 class="form-title">Add a card</h1>
+      <p class="lede">New cards join your review queue right away.</p>
+
+      <form id="addCardForm" class="add-card-form" novalidate>
+        <label class="field">
+          <span>Term (Japanese)</span>
+          <input type="text" id="termInput" required>
+        </label>
+        <label class="field">
+          <span>Reading (kana)</span>
+          <input type="text" id="readingInput">
+        </label>
+        <label class="field">
+          <span>Meaning (English)</span>
+          <input type="text" id="meaningInput" required>
+        </label>
+        <div class="field-row">
+          <label class="field">
+            <span>Level</span>
+            <select id="levelSelect">
+              <option value="N5">N5</option>
+              <option value="N4">N4</option>
+              <option value="N3" selected>N3</option>
+              <option value="N2">N2</option>
+              <option value="N1">N1</option>
+            </select>
+          </label>
+          <label class="field">
+            <span>Type</span>
+            <select id="typeSelect">
+              <option value="vocab" selected>Vocab</option>
+              <option value="kanji">Kanji</option>
+            </select>
+          </label>
+        </div>
+        <p id="addCardStatus" class="form-status" hidden></p>
+        <button type="submit" class="btn btn-primary">Save card</button>
+      </form>
     </section>
 
   </main>
