@@ -123,7 +123,9 @@ Resources:
         - Version: '2012-10-17'
           Statement:
             - Effect: Allow
-              Action: dynamodb:Query
+              Action:
+                - dynamodb:Query
+                - dynamodb:BatchGetItem
               Resource:
                 - !GetAtt JlptTable.Arn
                 - !Sub "${JlptTable.Arn}/index/*"
