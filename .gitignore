@@ -1,1 +1,24 @@
+# macOS system files
 .DS_Store
+.AppleDouble
+
+# AWS SAM build artifacts
+.aws-sam/
+
+# Node dependencies (seed script)
+node_modules/
+
+# Environment variables (never commit these)
+.env
+.env.local
+
+# Logs
+*.log
+npm-debug.log*
+
+# Editor folders
+.vscode/
+.idea/
+
+# Zip files
+*.zip
